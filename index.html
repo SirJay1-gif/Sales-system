@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GLOBELL TCID ENTERPRISE - Sales System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body {
+font-family: Arial, sans-serif;
+margin: 0;
+padding: 0;
+background: #f4f4f4;
+color: #333;
+}
+
+header {
+text-align: center;
+background: #004466;
+color: white;
+padding: 20px;
+}
+
+h1, h2, h3 {
+margin: 5px 0;
+}
+
+main {
+padding: 20px;
+}
+
+.form-section, .sales-section, .receipt-section {
+background: white;
+padding: 15px;
+margin-bottom: 20px;
+border-radius: 5px;
+box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+input {
+padding: 8px;
+margin-right: 10px;
+}
+
+button {
+padding: 8px 12px;
+background: #004466;
+color: white;
+border: none;
+border-radius: 3px;
+cursor: pointer;
+}
+
+button:hover {
+background: #006699;
+}
+
+table {
+width: 100%;
+border-collapse: collapse;
+margin: 15px 0;
+}
+
+table, th, td {
+border: 1px solid #ddd;
+}
+
+th, td {
+text-align: center;
+padding: 8px;
+}
+
+#receipt {
+background: #f9f9f9;
+padding: 10px;
+border: 1px dashed #333;
+white-space: pre-wrap;
+font-family: monospace;
+}
+
+footer {
+text-align: center;
+background: #004466;
+color: white;
+padding: 10px;
+position: fixed;
+bottom: 0;
+width: 100%;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>GLOBELL TCID ENTERPRISE</h1>
+<h2>Daily Sales System</h2>
+</header>
+
+<main>
+<!-- Input Form -->
+<section class="form-section">
+<h3>Add Item</h3>
+<input type="text" id="itemName" placeholder="Item name">
+<input type="number" id="itemPrice" placeholder="Amount (₵)" min="0">
+<button onclick="addItem()">Add</button>
+</section>
+
+<!-- Sales Table -->
+<section class="sales-section">
+<h3>Sales Records</h3>
+<table id="salesTable">
+<thead>
+<tr>
+<th>Item</th>
+<th>Amount (₵)</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+<h3>Total Sales: ₵<span id="totalSales">0.00</span></h3>
+</section>
+
+<!-- Receipt -->
+<section class="receipt-section">
+<h3>Receipt</h3>
+<div id="receipt"></div>
+<button onclick="generateReceipt()">Generate Receipt</button>
+<button onclick="printReceipt()">Print Receipt</button>
+<button onclick="downloadPDF()">Download PDF</button>
+<button onclick="resetSales()">Reset Sales</button>
+</section>
+</main>
+
+<footer>
+<p>© GLOBELL TCID ENTERPRISE 2025</p>
+</footer>
+
+<script>
+let sales = [];
+let total = 0;
+
+// Add item to sales
+function addItem() {
+const name = document.getElementById('itemName').value.trim();
+const price = parseFloat(document.getElementById('itemPrice').value);
+
+if (name === "" || isNaN(price) || price <= 0) {
+alert("Enter a valid item and amount!");
+return;
+}
+
+// Store item
+sales.push({ item: name, price: price });
+total += price;
+
+// Update table
+const table = document.querySelector("#salesTable tbody");
+const row = table.insertRow();
+row.insertCell(0).innerText = name;
+row.insertCell(1).innerText = "₵" + price.toFixed(2);
+
+// Update total
+document.getElementById('totalSales').innerText = total.toFixed(2);
+
+// Clear inputs
+document.getElementById('itemName').value = "";
+document.getElementById('itemPrice').value = "";
+}
+
+// Generate receipt
+function generateReceipt() {
+if (sales.length === 0) {
+alert("No sales to generate receipt!");
+return;
+}
+
+const now = new Date();
+const dateTime = now.toLocaleString();
+
+let receiptText = "----- GLOBELL TCID ENTERPRISE -----\n";
+receiptText += " SALES RECEIPT\n";
+receiptText += "Date: " + dateTime + "\n\n";
+
+sales.forEach((sale, index) => {
+receiptText += (index + 1) + ". " + sale.item + " - ₵" + sale.price.toFixed(2) + "\n";
+});
+
+receiptText += "\nTOTAL: ₵" + total.toFixed(2) + "\n";
+receiptText += "-----------------------------------\n";
+receiptText += " Thank you for your purchase!";
+
+document.getElementById("receipt").innerText = receiptText;
+}
+
+// Print receipt
+function printReceipt() {
+const receiptContent = document.getElementById("receipt").innerText;
+if (receiptContent.trim() === "") {
+alert("Please generate a receipt first!");
+return;
+}
+
+const printWindow = window.open("", "_blank");
+printWindow.document.write("<pre>" + receiptContent + "</pre>");
+printWindow.document.close();
+printWindow.print();
+}
+
+// Download receipt as PDF
+function downloadPDF() {
+const receiptContent = document.getElementById("receipt").innerText;
+if (receiptContent.trim() === "") {
+alert("Please generate a receipt first!");
+return;
+}
+
+const { jsPDF } = window.jspdf;
+const doc = new jsPDF();
+doc.setFont("courier", "normal");
+doc.setFontSize(12);
+doc.text(receiptContent, 10, 20);
+doc.save("receipt.pdf");
+}
+
+// Reset daily sales
+function resetSales() {
+sales = [];
+total = 0;
+document.querySelector("#salesTable tbody").innerHTML = "";
+document.getElementById("totalSales").innerText = "0.00";
+document.getElementById("receipt").innerText = "";
+}
+</script>
+</body>
+</html>
+
+	
+
