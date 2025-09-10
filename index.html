@@ -4,233 +4,404 @@
 <meta charset="UTF-8">
 <title>GLOBELL TCID ENTERPRISE - Sales System</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
+/* ========== Global Styles ========== */
 body {
-font-family: Arial, sans-serif;
-margin: 0;
-padding: 0;
-background: #f4f4f4;
-color: #333;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  background: #f4f6f9;
+  color: #333;
+  transition: background 0.3s, color 0.3s;
 }
-
+.dark-mode {
+  background: #1e1e2f;
+  color: #eee;
+}
 header {
-text-align: center;
-background: #004466;
-color: white;
-padding: 20px;
+  text-align: center;
+  background: linear-gradient(90deg, #004466, #006699);
+  color: white;
+  padding: 20px;
 }
-
-h1, h2, h3 {
-margin: 5px 0;
-}
-
-main {
-padding: 20px;
-}
-
-.form-section, .sales-section, .receipt-section {
-background: white;
-padding: 15px;
-margin-bottom: 20px;
-border-radius: 5px;
-box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-input {
-padding: 8px;
-margin-right: 10px;
-}
-
+h1, h2, h3 { margin: 10px 0; }
 button {
-padding: 8px 12px;
-background: #004466;
-color: white;
-border: none;
-border-radius: 3px;
-cursor: pointer;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, #004466, #006699);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
 }
-
 button:hover {
-background: #006699;
+  transform: scale(1.05);
+  background: linear-gradient(90deg, #006699, #0088cc);
+}
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 90vh;
+}
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+  width: 350px;
+  transition: background 0.3s, color 0.3s;
+}
+.dark-mode .card {
+  background: #2c2c3e;
+  color: #eee;
+}
+input, select {
+  width: 95%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+.dark-mode input, .dark-mode select {
+  background: #444;
+  color: white;
+  border: 1px solid #666;
 }
 
+/* ========== Dashboard Styles ========== */
+.dashboard {
+  padding: 20px;
+}
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.kpi-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+.kpi {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+}
+.kpi:hover { transform: scale(1.05); }
+.dark-mode .kpi {
+  background: #2c2c3e;
+  color: #eee;
+}
+.sales-section, .receipt-section, .admin-section {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+.dark-mode .sales-section,
+.dark-mode .receipt-section,
+.dark-mode .admin-section {
+  background: #2c2c3e;
+  color: #eee;
+}
 table {
-width: 100%;
-border-collapse: collapse;
-margin: 15px 0;
+  width: 100%;
+  border-collapse: collapse;
+  margin: 15px 0;
 }
-
 table, th, td {
-border: 1px solid #ddd;
+  border: 1px solid #ddd;
 }
-
 th, td {
-text-align: center;
-padding: 8px;
+  padding: 10px;
+  text-align: center;
 }
-
 #receipt {
-background: #f9f9f9;
-padding: 10px;
-border: 1px dashed #333;
-white-space: pre-wrap;
-font-family: monospace;
+  background: #f9f9f9;
+  padding: 10px;
+  border: 1px dashed #333;
+  white-space: pre-wrap;
+  font-family: monospace;
 }
-
-footer {
-text-align: center;
-background: #004466;
-color: white;
-padding: 10px;
-position: fixed;
-bottom: 0;
-width: 100%;
+.dark-mode #receipt {
+  background: #444;
+  border: 1px dashed #eee;
+}
+.activity-feed {
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 14px;
+  margin-top: 10px;
+  border-left: 3px solid #004466;
+  padding-left: 10px;
+}
+.toggle-mode {
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #eee;
+}
+.dark-mode .toggle-mode {
+  background: #555;
+  color: white;
 }
 </style>
 </head>
 <body>
 <header>
-<h1>GLOBELL TCID ENTERPRISE</h1>
-<h2>Daily Sales System</h2>
+  <h1>GLOBELL TCID ENTERPRISE</h1>
+  <h2>Sales Management System</h2>
 </header>
 
-<main>
-<!-- Input Form -->
-<section class="form-section">
-<h3>Add Item</h3>
-<input type="text" id="itemName" placeholder="Item name">
-<input type="number" id="itemPrice" placeholder="Amount (₵)" min="0">
-<button onclick="addItem()">Add</button>
-</section>
+<!-- Login/Signup Section -->
+<div class="container" id="authSection">
+  <div class="card">
+    <h2 id="authTitle">Login</h2>
+    <input type="email" id="email" placeholder="Email address">
+    <input type="password" id="password" placeholder="Password">
+    
+    <!-- Role selector -->
+    <select id="role">
+      <option value="user">User</option>
+      <option value="admin">Admin</option>
+    </select>
 
-<!-- Sales Table -->
-<section class="sales-section">
-<h3>Sales Records</h3>
-<table id="salesTable">
-<thead>
-<tr>
-<th>Item</th>
-<th>Amount (₵)</th>
-</tr>
-</thead>
-<tbody></tbody>
-</table>
-<h3>Total Sales: ₵<span id="totalSales">0.00</span></h3>
-</section>
+    <button onclick="handleAuth()">Login</button>
+    <p id="toggleAuth">Don’t have an account? 
+      <a href="#" onclick="toggleAuthMode()">Sign up</a>
+    </p>
+  </div>
+</div>
 
-<!-- Receipt -->
-<section class="receipt-section">
-<h3>Receipt</h3>
-<div id="receipt"></div>
-<button onclick="generateReceipt()">Generate Receipt</button>
-<button onclick="printReceipt()">Print Receipt</button>
-<button onclick="downloadPDF()">Download PDF</button>
-<button onclick="resetSales()">Reset Sales</button>
-</section>
-</main>
+<!-- User Dashboard -->
+<div id="userDashboard" class="dashboard" style="display:none;">
+  <div class="top-bar">
+    <h2>User Dashboard</h2>
+    <div>
+      <span class="toggle-mode" onclick="toggleMode()">🌙 Mode</span>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="kpi-container">
+    <div class="kpi"><h3>₵<span id="userTotalSales">0.00</span></h3><p>Total Sales</p></div>
+    <div class="kpi"><h3 id="userItemsCount">0</h3><p>Items Sold</p></div>
+    <div class="kpi"><h3 id="userTransactions">0</h3><p>Transactions</p></div>
+  </div>
 
-<footer>
-<p>© GLOBELL TCID ENTERPRISE 2025</p>
+  <div class="sales-section">
+    <h3>Add Item</h3>
+    <input type="text" id="itemName" placeholder="Item name">
+    <input type="number" id="itemPrice" placeholder="Amount (₵)" min="0">
+    <button onclick="addItem()">Add</button>
+    <table id="salesTable">
+      <thead><tr><th>Item</th><th>Amount (₵)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="receipt-section">
+    <h3>Receipt</h3>
+    <div id="receipt"></div>
+    <button onclick="generateReceipt()">Generate Receipt</button>
+    <button onclick="printReceipt()">Print</button>
+    <button onclick="downloadPDF()">Download PDF</button>
+    <button onclick="resetSales()">Reset</button>
+  </div>
+</div>
+
+<!-- Admin Dashboard -->
+<div id="adminDashboard" class="dashboard" style="display:none;">
+  <div class="top-bar">
+    <h2>Admin Dashboard</h2>
+    <div>
+      <span class="toggle-mode" onclick="toggleMode()">🌙 Mode</span>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="kpi-container">
+    <div class="kpi"><h3>₵<span id="adminDaily">0.00</span></h3><p>Daily Sales</p></div>
+    <div class="kpi"><h3>₵<span id="adminWeekly">0.00</span></h3><p>Weekly Sales</p></div>
+    <div class="kpi"><h3>₵<span id="adminMonthly">0.00</span></h3><p>Monthly Sales</p></div>
+  </div>
+
+  <div class="admin-section">
+    <h3>Sales Overview</h3>
+    <canvas id="salesChart"></canvas>
+    <div class="activity-feed" id="activityFeed"></div>
+    <h3>All Sales Records</h3>
+    <table id="adminSalesTable">
+      <thead><tr><th>Date</th><th>User</th><th>Item</th><th>Amount (₵)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<footer style="text-align:center;padding:10px;background:#004466;color:white;">
+  © GLOBELL TCID ENTERPRISE 2025
 </footer>
 
 <script>
+/* ========== Data & State ========== */
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let currentUser = null;
 let sales = [];
-let total = 0;
+let allSales = JSON.parse(localStorage.getItem("allSales")) || [];
+let isSignup = false;
 
-// Add item to sales
+/* ========== Auth System ========== */
+function toggleAuthMode() {
+  isSignup = !isSignup;
+  document.getElementById("authTitle").innerText = isSignup ? "Sign Up" : "Login";
+  document.querySelector("#authSection button").innerText = isSignup ? "Sign Up" : "Login";
+  document.getElementById("toggleAuth").innerHTML = isSignup 
+    ? 'Already have an account? <a href="#" onclick="toggleAuthMode()">Login</a>'
+    : 'Don’t have an account? <a href="#" onclick="toggleAuthMode()">Sign up</a>';
+}
+function validateEmail(email) {
+  return /^[^@]+@[^@]+\.[^@]+$/.test(email);
+}
+function handleAuth() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const role = document.getElementById("role").value;
+
+  if (!validateEmail(email)) { 
+    alert("Invalid email format!"); 
+    return; 
+  }
+
+  if (isSignup) {
+    if (users.find(u => u.email === email && u.role === role)) {
+      alert("Account already exists for this role!");
+      return;
+    }
+    users.push({ email, password, role });
+    localStorage.setItem("users", JSON.stringify(users));
+    alert("Signup successful! Please login.");
+    toggleAuthMode();
+  } else {
+    const user = users.find(u => u.email === email && u.password === password && u.role === role);
+    if (!user) { 
+      alert("Invalid login details!"); 
+      return; 
+    }
+    currentUser = user;
+    document.getElementById("authSection").style.display = "none";
+    if (user.role === "admin") showAdminDashboard();
+    else showUserDashboard();
+  }
+}
+function logout() {
+  currentUser = null;
+  document.getElementById("userDashboard").style.display = "none";
+  document.getElementById("adminDashboard").style.display = "none";
+  document.getElementById("authSection").style.display = "flex";
+}
+
+/* ========== User Dashboard ========== */
 function addItem() {
-const name = document.getElementById('itemName').value.trim();
-const price = parseFloat(document.getElementById('itemPrice').value);
-
-if (name === "" || isNaN(price) || price <= 0) {
-alert("Enter a valid item and amount!");
-return;
+  const name = document.getElementById("itemName").value.trim();
+  const price = parseFloat(document.getElementById("itemPrice").value);
+  if (name === "" || isNaN(price) || price <= 0) { alert("Invalid input!"); return; }
+  sales.push({ item: name, price, user: currentUser.email, date: new Date().toISOString() });
+  allSales.push(sales[sales.length-1]);
+  localStorage.setItem("allSales", JSON.stringify(allSales));
+  updateUserDashboard();
+  updateAdminDashboard();
+  document.getElementById("itemName").value = "";
+  document.getElementById("itemPrice").value = "";
 }
-
-// Store item
-sales.push({ item: name, price: price });
-total += price;
-
-// Update table
-const table = document.querySelector("#salesTable tbody");
-const row = table.insertRow();
-row.insertCell(0).innerText = name;
-row.insertCell(1).innerText = "₵" + price.toFixed(2);
-
-// Update total
-document.getElementById('totalSales').innerText = total.toFixed(2);
-
-// Clear inputs
-document.getElementById('itemName').value = "";
-document.getElementById('itemPrice').value = "";
+function updateUserDashboard() {
+  let total = sales.reduce((sum, s) => sum + s.price, 0);
+  document.getElementById("userTotalSales").innerText = total.toFixed(2);
+  document.getElementById("userItemsCount").innerText = sales.length;
+  document.getElementById("userTransactions").innerText = sales.length;
+  let tbody = document.querySelector("#salesTable tbody");
+  tbody.innerHTML = "";
+  sales.forEach(s => {
+    let row = tbody.insertRow();
+    row.insertCell(0).innerText = s.item;
+    row.insertCell(1).innerText = "₵" + s.price.toFixed(2);
+  });
 }
-
-// Generate receipt
 function generateReceipt() {
-if (sales.length === 0) {
-alert("No sales to generate receipt!");
-return;
+  if (sales.length === 0) { alert("No sales!"); return; }
+  let now = new Date();
+  let receiptText = "----- GLOBELL TCID ENTERPRISE -----\nSALES RECEIPT\nDate: " + now.toLocaleString() + "\n\n";
+  sales.forEach((s,i)=> receiptText += `${i+1}. ${s.item} - ₵${s.price.toFixed(2)}\n`);
+  receiptText += "\nTOTAL: ₵" + sales.reduce((t,s)=>t+s.price,0).toFixed(2) + "\n-----------------------------------\nThank you!";
+  document.getElementById("receipt").innerText = receiptText;
 }
-
-const now = new Date();
-const dateTime = now.toLocaleString();
-
-let receiptText = "----- GLOBELL TCID ENTERPRISE -----\n";
-receiptText += " SALES RECEIPT\n";
-receiptText += "Date: " + dateTime + "\n\n";
-
-sales.forEach((sale, index) => {
-receiptText += (index + 1) + ". " + sale.item + " - ₵" + sale.price.toFixed(2) + "\n";
-});
-
-receiptText += "\nTOTAL: ₵" + total.toFixed(2) + "\n";
-receiptText += "-----------------------------------\n";
-receiptText += " Thank you for your purchase!";
-
-document.getElementById("receipt").innerText = receiptText;
-}
-
-// Print receipt
 function printReceipt() {
-const receiptContent = document.getElementById("receipt").innerText;
-if (receiptContent.trim() === "") {
-alert("Please generate a receipt first!");
-return;
+  if (!document.getElementById("receipt").innerText.trim()) { alert("Generate receipt first!"); return; }
+  let w = window.open("", "_blank");
+  w.document.write("<pre>" + document.getElementById("receipt").innerText + "</pre>");
+  w.document.close(); w.print();
 }
-
-const printWindow = window.open("", "_blank");
-printWindow.document.write("<pre>" + receiptContent + "</pre>");
-printWindow.document.close();
-printWindow.print();
-}
-
-// Download receipt as PDF
 function downloadPDF() {
-const receiptContent = document.getElementById("receipt").innerText;
-if (receiptContent.trim() === "") {
-alert("Please generate a receipt first!");
-return;
+  if (!document.getElementById("receipt").innerText.trim()) { alert("Generate receipt first!"); return; }
+  const { jsPDF } = window.jspdf;
+  let doc = new jsPDF();
+  doc.setFont("courier"); doc.setFontSize(12);
+  doc.text(document.getElementById("receipt").innerText, 10, 20);
+  doc.save("receipt.pdf");
 }
-
-const { jsPDF } = window.jspdf;
-const doc = new jsPDF();
-doc.setFont("courier", "normal");
-doc.setFontSize(12);
-doc.text(receiptContent, 10, 20);
-doc.save("receipt.pdf");
-}
-
-// Reset daily sales
 function resetSales() {
-sales = [];
-total = 0;
-document.querySelector("#salesTable tbody").innerHTML = "";
-document.getElementById("totalSales").innerText = "0.00";
-document.getElementById("receipt").innerText = "";
+  sales = [];
+  updateUserDashboard();
+  document.getElementById("receipt").innerText = "";
+}
+
+/* ========== Admin Dashboard ========== */
+function showAdminDashboard() {
+  document.getElementById("adminDashboard").style.display = "block";
+  updateAdminDashboard();
+}
+function updateAdminDashboard() {
+  let now = new Date();
+  let today = now.toDateString();
+  let daily = allSales.filter(s => new Date(s.date).toDateString() === today);
+  let weekAgo = new Date(); weekAgo.setDate(now.getDate()-7);
+  let weekly = allSales.filter(s => new Date(s.date) >= weekAgo);
+  let month = now.getMonth(); let monthly = allSales.filter(s => new Date(s.date).getMonth()===month);
+  document.getElementById("adminDaily").innerText = daily.reduce((t,s)=>t+s.price,0).toFixed(2);
+  document.getElementById("adminWeekly").innerText = weekly.reduce((t,s)=>t+s.price,0).toFixed(2);
+  document.getElementById("adminMonthly").innerText = monthly.reduce((t,s)=>t+s.price,0).toFixed(2);
+  let tbody = document.querySelector("#adminSalesTable tbody");
+  tbody.innerHTML = "";
+  allSales.forEach(s => {
+    let row = tbody.insertRow();
+    row.insertCell(0).innerText = new Date(s.date).toLocaleDateString();
+    row.insertCell(1).innerText = s.user;
+    row.insertCell(2).innerText = s.item;
+    row.insertCell(3).innerText = "₵" + s.price.toFixed(2);
+  });
+  let feed = document.getElementById("activityFeed");
+  feed.innerHTML = allSales.slice(-5).reverse().map(s => `<p>${s.user} sold ${s.item} for ₵${s.price.toFixed(2)} at ${new Date(s.date).toLocaleTimeString()}</p>`).join("");
+  drawChart();
+}
+function drawChart() {
+  let ctx = document.getElementById("salesChart").getContext("2d");
+  let labels = [...new Set(allSales.map(s=> new Date(s.date).toLocaleDateString()))];
+  let data = labels.map(l=> allSales.filter(s=> new Date(s.date).toLocaleDateString()===l).reduce((t,s)=>t+s.price,0));
+  new Chart(ctx,{ type:"bar", data:{ labels, datasets:[{label:"Sales (₵)",data,backgroundColor:"#006699"}]} });
+}
+function showUserDashboard() {
+  document.getElementById("userDashboard").style.display = "block";
+  updateUserDashboard();
+}
+
+/* ========== Theme Toggle ========== */
+function toggleMode() {
+  document.body.classList.toggle("dark-mode");
 }
 </script>
 </body>
 </html>
-
-	
-
